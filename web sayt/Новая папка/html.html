@@ -1,0 +1,29 @@
+<!-- 3x4 PHOTO (UPDATED: prettier upload / dropzone / clear / open editor) -->
+<div class="card">
+  <div>
+    <h3>3x4 Fotosurat</h3>
+    <p>Passport yoki hujjat uchun professional 3x4 rasm. Faylni tashlang yoki tanlang, keyin "3x4 tayyorlash" tugmasi bilan tahrir sahifasiga o'ting.</p>
+
+    <div style="display:flex;gap:12px;align-items:flex-start;margin-top:8px;">
+      <!-- nicer dropzone / preview -->
+      <div id="preview-3x4" class="upload-preview" style="position:relative;cursor:pointer;">
+        <div id="preview-placeholder-3x4" style="text-align:center;padding:10px;color:var(--muted);">
+          <div style="font-size:22px;opacity:0.9;">📷</div>
+          <div style="font-size:13px;margin-top:6px;">Rasmni tashlang yoki bosing</div>
+        </div>
+        <!-- clear button (hidden until image) -->
+        <button id="clear-3x4" class="btn ghost" style="position:absolute;right:8px;top:8px;display:none;padding:6px 8px;font-size:12px;">Tozalash</button>
+      </div>
+
+      <div style="flex:1">
+        <input type="file" id="file-3x4" accept="image/*" style="display:block;margin-bottom:8px;">
+        <div style="font-size:12px;color:#aee8e1;margin-top:6px;">Rasmni yuklang — biz uni 3x4 formatiga moslaymiz. (PNG / JPG)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-actions" style="margin-top:12px;">
+    <button class="btn" id="open-3x4">3x4 tayyorlash</button>
+    <a class="btn ghost" href="#contact">Ariza yuborish</a>
+  </div>
+</div>

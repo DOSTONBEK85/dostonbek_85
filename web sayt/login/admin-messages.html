@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telegram Style Chat + Emoji</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+body{background:#f4f4f4;transition:background 0.3s;}
+.app{display:flex;height:100vh;}
+
+/* Sidebar */
+.sidebar{width:320px;background:#fff;border-right:1px solid #ddd;display:flex;flex-direction:column;}
+.side-top{padding:15px;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;align-items:center;}
+.side-top input{width:75%;padding:10px;border:1px solid #ccc;border-radius:8px;font-size:15px;}
+.user-list{flex:1;overflow:auto;}
+.user-item{padding:15px;cursor:pointer;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center;transition:0.3s;}
+.user-item:hover{background:#f9f9f9;}
+.user-left{display:flex;align-items:center;gap:10px;}
+.user-avatar{width:45px;height:45px;border-radius:50%;background:#5a67d8;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff;font-size:18px;}
+.last-msg{font-size:13px;color:#666;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.badge{background:#ffcc00;color:#000;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;}
+
+/* Chat panel */
+.chat{flex:1;display:flex;flex-direction:column;display:none;}
+.chat.active{display:flex;}
+.chat-top{padding:15px;background:#0088cc;color:#fff;display:flex;align-items:center;gap:15px;position:relative;}
+.chat-top button{background:none;border:none;color:#fff;font-size:20px;cursor:pointer;display:none;}
+.chat-top span{font-weight:bold;font-size:18px;}
+.messages{flex:1;overflow:auto;padding:15px;background:#e5ddd5;display:flex;flex-direction:column;gap:12px;}
+.msg{max-width:70%;padding:10px 14px;border-radius:10px;word-wrap:break-word;position:relative;font-size:15px;line-height:1.4;}
+.from-user{background:#fff;align-self:flex-start;}
+.from-admin{background:#dcf8c6;align-self:flex-end;}
+.msg img{max-width:200px;border-radius:8px;display:block;margin-top:8px;cursor:pointer;}
+.file-link{display:flex;align-items:center;gap:8px;color:#0088cc;text-decoration:none;font-weight:bold;margin-top:8px;}
+.file-link::before{content:"📄";}
+.m-meta{font-size:12px;color:#666;text-align:right;margin-top:4px;}
+.chat-bottom{padding:12px;background:#fff;border-top:1px solid #ddd;display:flex;align-items:center;gap:10px;position:relative;}
+.chat-bottom input[type="text"]{flex:1;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:15px;}
+.chat-bottom button{background:#0088cc;color:#fff;border:none;padding:12px;border-radius:50%;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;width:48px;height:48px;}
+.chat-bottom button:hover{background:#0077b3;}
+.file-btn{font-size:22px;color:#0088cc;cursor:pointer;}
+.preview img{width:40px;height:40px;border-radius:6px;object-fit:cover;margin-right:6px;}
+.preview{display:none;align-items:center;gap:8px;margin-bottom:8px;}
+
+/* Emoji Panel */
+.emoji-btn {
+  font-size: 24px;
+  color: #555;
+  cursor: pointer;
+}
+.emoji-panel {
+  display: none;
+  position: absolute;
+  bottom: 65px;
+  left: 10px;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  z-index: 100;
+}
+.emoji-panel span {
+  font-size: 22px;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: all 0.2s ease;
+}
+.emoji-panel span.active {
+  opacity: 1;
+  transform: scale(1.2);
+}
+
+/* Modal */
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);justify-content:center;align-items:center;}
+.modal img{max-width:90%;max-height:90%;border-radius:10px;}
+
+/* Responsive */
+@media(max-width:768px){
+  .sidebar{width:100%;display:block;}
+  .chat{position:absolute;top:0;left:0;width:100%;background:#fff;z-index:10;}
+  .chat-top button{display:block;}
+}
+
+/* Dark Mode */
+body.dark{background:#1d1f2c;}
+body.dark .sidebar{background:#2c2f3a;color:#fff;}
+body.dark .side-top input{background:#3c3f4a;color:#fff;border:1px solid #555;}
+body.dark .user-item:hover{background:#3a3d48;}
+body.dark .chat-top{background:#111;}
+body.dark .messages{background:#0d1418;}
+body.dark .chat-bottom{background:#2c2f3a;}
+body.dark .chat-bottom input{background:#3c3f4a;color:#fff;border:1px solid #555;}
+
+/* Theme Switcher */
+.theme-switch{margin-left:auto;}
+.theme-switch input{display:none;}
+.theme-switch__container{
+  width:50px;height:24px;background:#3D7EAE;border-radius:50px;position:relative;cursor:pointer;
+}
+.theme-switch__circle-container{
+  width:22px;height:22px;background:#ECCA2F;border-radius:50%;position:absolute;top:1px;left:1px;transition:.4s;
+}
+.theme-switch input:checked + .theme-switch__container{background:#1D1F2C;}
+.theme-switch input:checked + .theme-switch__container .theme-switch__circle-container{
+  left:calc(100% - 23px);
+  background:#C4C9D1;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="side-top">
+      <input type="text" id="search" placeholder="Qidirish...">
+    </div>
+    <div id="userList" class="user-list"></div>
+  </div>
+
+  <!-- Chat -->
+  <div class="chat" id="chatPanel">
+    <div class="chat-top">
+      <button onclick="hideChat()">←</button>
+      <span id="peerName">Foydalanuvchi</span>
+      <label class="theme-switch">
+        <input type="checkbox" id="themeToggle">
+        <div class="theme-switch__container">
+          <div class="theme-switch__circle-container"></div>
+        </div>
+      </label>
+    </div>
+    <div class="messages" id="messages"></div>
+    <div class="chat-bottom">
+      <input type="file" id="fileInput" style="display:none;" multiple>
+      <span class="file-btn" onclick="document.getElementById('fileInput').click()">📎</span>
+      <span class="emoji-btn" onclick="toggleEmoji()">😊</span>
+      <div class="emoji-panel" id="emojiPanel">
+        <span>😀</span><span>😁</span><span>😂</span><span>😍</span><span>😎</span><span>😢</span>
+        <span>😡</span><span>👍</span><span>🙏</span><span>🔥</span><span>🎉</span><span>❤️</span>
+      </div>
+      <div class="preview" id="preview"></div>
+      <input type="text" id="msgInput" placeholder="Xabar yozing...">
+      <button onclick="sendMessage()"><i class="fa-brands fa-telegram"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal" id="imgModal" onclick="this.style.display='none'">
+  <img id="modalImg">
+</div>
+
+<script>
+const userListEl=document.getElementById('userList');
+const chatPanel=document.getElementById('chatPanel');
+const peerNameEl=document.getElementById('peerName');
+const messagesEl=document.getElementById('messages');
+const msgInput=document.getElementById('msgInput');
+const fileInput=document.getElementById('fileInput');
+const preview=document.getElementById('preview');
+const themeToggle=document.getElementById('themeToggle');
+const emojiPanel=document.getElementById('emojiPanel');
+
+let chats=JSON.parse(localStorage.getItem('chats')||'{}');
+let currentUser=null;
+
+// Users
+function renderUsers(){
+  userListEl.innerHTML='';
+  for(let user in chats){
+    const last=chats[user].length?chats[user][chats[user].length-1]:null;
+    const div=document.createElement('div');
+    div.className='user-item';
+    let badge=(last && last.sender==='user' && !last.read)?'<span class="badge">!</span>':'';
+    div.innerHTML=`
+      <div class="user-left">
+        <div class="user-avatar">${user.charAt(0)}</div>
+        <div>
+          <div>${user}</div>
+          <div class="last-msg">${last?last.text||'[Fayl]':''}</div>
+        </div>
+      </div>
+      ${badge}
+    `;
+    div.onclick=()=>openChat(user);
+    userListEl.appendChild(div);
+  }
+}
+
+function openChat(user){
+  currentUser=user;
+  peerNameEl.textContent=user;
+  chatPanel.classList.add('active');
+  renderMessages();
+  chats[user].forEach(m=>m.read=true);
+  localStorage.setItem('chats',JSON.stringify(chats));
+  renderUsers();
+}
+
+function hideChat(){
+  chatPanel.classList.remove('active');
+  currentUser=null;
+}
+
+// Messages
+function renderMessages(){
+  messagesEl.innerHTML='';
+  chats[currentUser].forEach(m=>{
+    const div=document.createElement('div');
+    div.className='msg '+(m.sender==='admin'?'from-admin':'from-user');
+    let html='';
+    if(m.text) html+=`<div>${m.text}</div>`;
+    if(m.files){
+      m.files.forEach(f=>{
+        if(f.type.startsWith('image/')){
+          html+=`<img src="${f.data}" onclick="openModal('${f.data}')">`;
+        }else{
+          html+=`<a class="file-link" href="${f.data}" download="${f.name}">${f.name}</a>`;
+        }
+      });
+    }
+    html+=`<div class="m-meta">${m.time}</div>`;
+    div.innerHTML=html;
+    messagesEl.appendChild(div);
+  });
+  messagesEl.scrollTop=messagesEl.scrollHeight;
+}
+
+function sendMessage(){
+  if(!currentUser)return;
+  const text=msgInput.value.trim();
+  if(!text && fileInput.files.length===0)return;
+  const files=[];
+  if(fileInput.files.length>0){
+    for(let f of fileInput.files){
+      const reader=new FileReader();
+      reader.onload=e=>{
+        files.push({name:f.name,type:f.type,data:e.target.result});
+        if(files.length===fileInput.files.length){
+          saveMsg(text,files);
+        }
+      };
+      reader.readAsDataURL(f);
+    }
+  }else{
+    saveMsg(text,files);
+  }
+}
+
+function saveMsg(text,files){
+  const now=new Date();
+  const time=now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+' '+now.toLocaleDateString();
+  chats[currentUser].push({text,files,sender:'admin',time,read:true});
+  localStorage.setItem('chats',JSON.stringify(chats));
+  msgInput.value='';
+  fileInput.value='';
+  preview.innerHTML='';
+  preview.style.display='none';
+  renderMessages();
+  renderUsers();
+}
+
+// File preview
+fileInput.addEventListener('change',()=>{
+  preview.innerHTML='';
+  if(fileInput.files.length>0){
+    preview.style.display='flex';
+    for(let f of fileInput.files){
+      if(f.type.startsWith('image/')){
+        const reader=new FileReader();
+        reader.onload=e=>{
+          const img=document.createElement('img');
+          img.src=e.target.result;
+          preview.appendChild(img);
+        };
+        reader.readAsDataURL(f);
+      }else{
+        const div=document.createElement('div');
+        div.textContent=f.name;
+        preview.appendChild(div);
+      }
+    }
+  }else{
+    preview.style.display='none';
+  }
+});
+
+function openModal(src){
+  document.getElementById('modalImg').src=src;
+  document.getElementById('imgModal').style.display='flex';
+}
+
+// Emoji
+function toggleEmoji() {
+  emojiPanel.style.display = emojiPanel.style.display === 'grid' ? 'none' : 'grid';
+}
+emojiPanel.querySelectorAll('span').forEach(e => {
+  e.onclick = () => {
+    msgInput.value += e.textContent;
+    msgInput.focus();
+
+    // Animatsiya uchun active class qo‘shish
+    e.classList.add('active');
+    setTimeout(() => {
+      e.classList.remove('active');
+    }, 300);
+  };
+});
+
+// Search
+document.getElementById('search').addEventListener('input',e=>{
+  const q=e.target.value.toLowerCase();
+  const items=document.querySelectorAll('.user-item');
+  items.forEach(it=>{
+    const name=it.querySelector('.user-left div').textContent.toLowerCase();
+    it.style.display=name.includes(q)?'flex':'none';
+  });
+});
+
+// Theme Switcher
+if(localStorage.getItem('theme')==='dark'){
+  document.body.classList.add('dark');
+  themeToggle.checked=true;
+}
+themeToggle.addEventListener('change',()=>{
+  if(themeToggle.checked){
+    document.body.classList.add('dark');
+    localStorage.setItem('theme','dark');
+  }else{
+    document.body.classList.remove('dark');
+    localStorage.setItem('theme','light');
+  }
+});
+
+// Enter orqali yuborish
+msgInput.addEventListener('keypress',function(e){
+  if(e.key==='Enter'){sendMessage();}
+});
+
+// Init
+(function init(){
+  if(Object.keys(chats).length===0){
+    chats={'Ali':[],'Vali':[],'Aziz':[]};
+    localStorage.setItem('chats',JSON.stringify(chats));
+  }
+  renderUsers();
+})();
+</script>
+</body>
+</html>

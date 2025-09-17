@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Chat</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+body{background:#f4f4f4;}
+.app{display:flex;height:100vh;}
+/* Sidebar */
+.sidebar{width:320px;background:#fff;border-right:1px solid #ddd;display:flex;flex-direction:column;}
+.side-top{padding:10px;border-bottom:1px solid #ddd;}
+.side-top input{width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;}
+.user-list{flex:1;overflow:auto;}
+.user-item{padding:12px;cursor:pointer;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center;}
+.user-item:hover{background:#f9f9f9;}
+.user-left{display:flex;align-items:center;gap:10px;}
+.user-avatar{width:40px;height:40px;border-radius:50%;background:#ccc;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff;}
+.badge{background:#ffcc00;color:#000;border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;font-size:12px;}
+.last-msg{font-size:12px;color:#666;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+/* Chat panel */
+.chat{flex:1;display:flex;flex-direction:column;display:none;}
+.chat.active{display:flex;}
+.chat-top{padding:10px;background:#075E54;color:#fff;display:flex;align-items:center;gap:10px;}
+.chat-top button{background:none;border:none;color:#fff;font-size:18px;cursor:pointer;display:none;}
+.chat-top span{font-weight:bold;}
+.messages{flex:1;overflow:auto;padding:10px;background:#ece5dd;display:flex;flex-direction:column;gap:10px;}
+.msg{max-width:70%;padding:10px;border-radius:8px;word-wrap:break-word;}
+.from-user{background:#fff;align-self:flex-start;}
+.from-admin{background:#dcf8c6;align-self:flex-end;}
+.msg img{max-width:180px;border-radius:6px;display:block;margin-top:5px;cursor:pointer;}
+.msg video{max-width:180px;border-radius:6px;display:block;margin-top:5px;}
+.file-link{display:flex;align-items:center;gap:6px;color:#075E54;text-decoration:none;font-weight:bold;margin-top:6px;}
+.file-link::before{content:"📄";}
+.m-meta{font-size:11px;color:#666;text-align:right;margin-top:4px;}
+/* Chat bottom */
+.chat-bottom{padding:10px;background:#fff;border-top:1px solid #ddd;display:flex;align-items:center;gap:8px;}
+.chat-bottom input[type="text"]{flex:1;padding:8px;border:1px solid #ccc;border-radius:6px;}
+.chat-bottom button{background:#075E54;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;}
+.file-btn{font-size:20px;color:#075E54;cursor:pointer;}
+/* Typing */
+.typing{font-size:12px;color:#fff;position:absolute;bottom:-18px;left:15px;}
+/* Preview */
+.preview img{width:40px;height:40px;border-radius:4px;object-fit:cover;}
+.preview{display:none;}
+/* Modal */
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);justify-content:center;align-items:center;}
+.modal img{max-width:90%;max-height:90%;border-radius:8px;}
+/* Responsive */
+@media(max-width:768px){
+  .sidebar{width:100%;display:block;}
+  .chat{position:absolute;top:0;left:0;width:100%;background:#fff;z-index:10;}
+  .chat-top button{display:block;}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="side-top">
+      <input type="text" id="search" placeholder="Qidirish...">
+    </div>
+    <div id="userList" class="user-list"></div>
+  </div>
+
+  <!-- Chat -->
+  <div class="chat" id="chatPanel">
+    <div class="chat-top">
+      <button onclick="hideChat()">←</button>
+      <span id="peerName">Foydalanuvchi</span>
+      <div class="typing" id="typingIndicator"></div>
+    </div>
+    <div class="messages" id="messages"></div>
+    <div class="chat-bottom">
+      <input type="file" id="fileInput" style="display:none;" multiple>
+      <span class="file-btn" onclick="document.getElementById('fileInput').click()">📎</span>
+      <div class="preview" id="preview"></div>
+      <input type="text" id="msgInput" placeholder="Xabar yozing...">
+      <button onclick="sendMessage()">Yuborish</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal for image -->
+<div class="modal" id="imgModal" onclick="this.style.display='none'">
+  <img id="modalImg">
+</div>
+
+<script>
+const userListEl = document.getElementById('userList');
+const chatPanel = document.getElementById('chatPanel');
+const peerNameEl = document.getElementById('peerName');
+const messagesEl = document.getElementById('messages');
+const msgInput = document.getElementById('msgInput');
+const typingIndicator = document.getElementById('typingIndicator');
+const fileInput = document.getElementById('fileInput');
+const preview = document.getElementById('preview');
+
+let chats = JSON.parse(localStorage.getItem('chats') || '{}');
+let currentUser = null;
+
+function renderUsers(){
+  userListEl.innerHTML = '';
+  for(let user in chats){
+    const last = chats[user].length ? chats[user][chats[user].length-1] : null;
+    const div = document.createElement('div');
+    div.className = 'user-item';
+    if(last && last.sender==='user' && !last.read){
+      div.innerHTML = `
+        <div class="user-left">
+          <div class="user-avatar">${user.charAt(0)}</div>
+          <div>
+            <div>${user}</div>
+            <div class="last-msg">${last.text || '[Fayl]'}</div>
+          </div>
+        </div>
+        <span class="badge">!</span>
+      `;
+    }else{
+      div.innerHTML = `
+        <div class="user-left">
+          <div class="user-avatar">${user.charAt(0)}</div>
+          <div>
+            <div>${user}</div>
+            <div class="last-msg">${last?last.text||'[Fayl]':''}</div>
+          </div>
+        </div>
+      `;
+    }
+    div.onclick = ()=>openChat(user);
+    userListEl.appendChild(div);
+  }
+}
+
+function openChat(user){
+  currentUser = user;
+  peerNameEl.textContent = user;
+  chatPanel.classList.add('active');
+  renderMessages();
+  chats[user].forEach(m=>m.read=true);
+  localStorage.setItem('chats',JSON.stringify(chats));
+  renderUsers();
+}
+
+function hideChat(){
+  chatPanel.classList.remove('active');
+  currentUser = null;
+}
+
+function renderMessages(){
+  messagesEl.innerHTML='';
+  chats[currentUser].forEach(m=>{
+    const div=document.createElement('div');
+    div.className='msg '+(m.sender==='admin'?'from-admin':'from-user');
+    let html='';
+    if(m.text) html+=`<div>${m.text}</div>`;
+    if(m.files){
+      m.files.forEach(f=>{
+        if(f.type.startsWith('image/')){
+          html+=`<img src="${f.data}" onclick="openModal('${f.data}')">`;
+        }else if(f.type.startsWith('video/')){
+          html+=`<video src="${f.data}" controls></video>`;
+        }else{
+          html+=`<a class="file-link" href="${f.data}" download="${f.name}">${f.name}</a>`;
+        }
+      });
+    }
+    html+=`<div class="m-meta">${m.time}</div>`;
+    div.innerHTML=html;
+    messagesEl.appendChild(div);
+  });
+  messagesEl.scrollTop=messagesEl.scrollHeight;
+}
+
+function sendMessage(){
+  if(!currentUser) return;
+  const text=msgInput.value.trim();
+  if(!text && fileInput.files.length===0) return;
+  const files=[];
+  if(fileInput.files.length>0){
+    for(let f of fileInput.files){
+      const reader=new FileReader();
+      reader.onload=e=>{
+        files.push({name:f.name,type:f.type,data:e.target.result});
+        if(files.length===fileInput.files.length){
+          saveMsg(text,files);
+        }
+      };
+      reader.readAsDataURL(f);
+    }
+  }else{
+    saveMsg(text,files);
+  }
+}
+
+function saveMsg(text,files){
+  const now=new Date();
+  const time=now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+' '+now.toLocaleDateString();
+  chats[currentUser].push({text,files,sender:'admin',time,read:true});
+  localStorage.setItem('chats',JSON.stringify(chats));
+  msgInput.value='';
+  fileInput.value='';
+  preview.innerHTML='';
+  preview.style.display='none';
+  renderMessages();
+  renderUsers();
+}
+
+fileInput.addEventListener('change',()=>{
+  preview.innerHTML='';
+  if(fileInput.files.length>0){
+    preview.style.display='block';
+    for(let f of fileInput.files){
+      if(f.type.startsWith('image/')){
+        const reader=new FileReader();
+        reader.onload=e=>{
+          const img=document.createElement('img');
+          img.src=e.target.result;
+          preview.appendChild(img);
+        };
+        reader.readAsDataURL(f);
+      }else{
+        const div=document.createElement('div');
+        div.textContent=f.name;
+        preview.appendChild(div);
+      }
+    }
+  }else{
+    preview.style.display='none';
+  }
+});
+
+function openModal(src){
+  document.getElementById('modalImg').src=src;
+  document.getElementById('imgModal').style.display='flex';
+}
+
+// Qidiruv
+document.getElementById('search').addEventListener('input',e=>{
+  const q=e.target.value.toLowerCase();
+  const items=document.querySelectorAll('.user-item');
+  items.forEach(it=>{
+    const name=it.querySelector('.user-left div').textContent.toLowerCase();
+    it.style.display=name.includes(q)?'flex':'none';
+  });
+});
+
+// Init
+(function init(){
+  if(Object.keys(chats).length===0){
+    chats={'Ali':[],'Vali':[],'Aziz':[]};
+    localStorage.setItem('chats',JSON.stringify(chats));
+  }
+  renderUsers();
+})();
+</script>
+</body>
+</html>

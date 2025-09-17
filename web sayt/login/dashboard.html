@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+    * {margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif;}
+    body {background:#f4f4f4; color:#333;}
+
+    header {
+        width:100%; background:#18b2a9; color:#fff; display:flex;
+        justify-content:space-between; align-items:center; padding:12px 20px;
+        box-shadow:0 4px 8px rgba(0,0,0,0.1); position:sticky; top:0;
+    }
+    .logo {font-size:22px; font-weight:600;}
+    .profile {position:relative; display:flex; align-items:center; gap:12px;}
+    .profile i {font-size:28px; cursor:pointer;}
+    .dropdown {
+        position:absolute; top:50px; right:0; background:#fff;
+        border-radius:10px; box-shadow:0 6px 14px rgba(0,0,0,0.1);
+        display:none; flex-direction:column; min-width:180px; overflow:hidden;
+        z-index:99;
+    }
+    .dropdown a {
+        text-decoration:none; color:#333; padding:12px;
+        font-size:14px; transition:background 0.3s;
+    }
+    .dropdown a:hover {background:#f1f1f1;}
+    .notif {
+        background:red; color:#fff; font-size:12px;
+        border-radius:50%; padding:3px 6px;
+        position:absolute; top:0; right:-8px;
+    }
+
+    main {
+        padding:30px 20px; text-align:center;
+    }
+    h2 {margin-bottom:15px; font-size:24px;}
+    .services-title {font-size:18px; margin-bottom:15px; font-weight:600;}
+    .services {
+        display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+        gap:15px; margin-top:20px;
+    }
+    .service-card {
+        background:#fff; border-radius:12px; padding:18px; text-align:center;
+        box-shadow:0 4px 12px rgba(0,0,0,0.08);
+        transition:transform 0.3s;
+    }
+    .service-card:hover {transform:scale(1.05);}
+    .service-card h4 {font-size:16px; margin-bottom:8px;}
+    .service-card p {font-size:13px; color:#555; margin-bottom:10px;}
+    .service-card button {
+        background:#18b2a9; color:#fff; border:none; padding:8px 16px;
+        border-radius:8px; cursor:pointer; font-weight:600;
+        transition:background 0.3s;
+    }
+    .service-card button:hover {background:#0f7c75;}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">Dashboard</div>
+    <div class="profile">
+        <i class="fa-solid fa-circle-user" onclick="toggleDropdown()"></i>
+        <div class="dropdown" id="dropdownMenu">
+            <a href="#">Profil</a>
+            <a href="user-chat.html">Xabarlar <span id="msgNotif" class="notif" style="display:none;">0</span></a>
+            <a href="#">Sozlamalar</a>
+            <a href="#" onclick="logout()">Chiqish</a>
+        </div>
+    </div>
+</header>
+
+<main>
+    <h2>Xush kelibsiz, <span id="username"></span>!</h2>
+    <div class="services-title">Sizga mavjud xizmatlar:</div>
+    <div class="services" id="servicesList">
+        <!-- Xizmatlar shu yerga yuklanadi -->
+    </div>
+</main>
+
+<script>
+const dropdownMenu = document.getElementById('dropdownMenu');
+const loggedInUser = localStorage.getItem('loggedIn');
+
+if (!loggedInUser || loggedInUser === 'admin') {
+    window.location.href = 'login.html';
+}
+
+document.getElementById('username').textContent = loggedInUser;
+
+function toggleDropdown() {
+    dropdownMenu.style.display = dropdownMenu.style.display === 'flex' ? 'none' : 'flex';
+}
+
+function logout() {
+    localStorage.removeItem('loggedIn');
+    window.location.href = 'login.html';
+}
+
+// 🔔 Xabarlar sonini tekshirish
+const chats = JSON.parse(localStorage.getItem('chats') || '{}');
+if (chats[loggedInUser] && chats[loggedInUser].some(msg => msg.sender === 'admin')) {
+    const notifEl = document.getElementById('msgNotif');
+    const unreadCount = chats[loggedInUser].filter(msg => msg.sender === 'admin').length;
+    notifEl.style.display = 'inline-block';
+    notifEl.textContent = unreadCount;
+}
+
+// ✅ Xizmatlarni yuklash (admin tomonidan qo‘shilgan)
+const servicesList = document.getElementById('servicesList');
+const allServices = JSON.parse(localStorage.getItem('services') || '[]');
+
+if (allServices.length > 0) {
+    allServices.forEach(service => {
+        const card = document.createElement('div');
+        card.className = 'service-card';
+        card.innerHTML = `
+            <h4>${service.name}</h4>
+            <p>${service.desc}</p>
+            <button onclick="alert('Bu xizmat tez orada ishga tushadi')">Ko‘rish</button>
+        `;
+        servicesList.appendChild(card);
+    });
+} else {
+    servicesList.innerHTML = "<p>Hozircha xizmatlar mavjud emas.</p>";
+}
+</script>
+
+</body>
+</html>

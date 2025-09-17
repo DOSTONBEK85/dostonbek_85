@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * {margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif;}
+  body {background: #f4f4f4; color: #333;}
+  header {
+    width: 100%; background: #18b2a9; color: #fff;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 20px; position: sticky; top: 0; z-index: 1000;
+  }
+  .logo {font-size: 22px; font-weight: 600;}
+  .admin-menu {display: flex; gap: 20px; align-items: center;}
+  .admin-menu a {
+    color: #fff; text-decoration: none; font-size: 14px;
+    background: rgba(255,255,255,0.15); padding: 6px 12px; border-radius: 6px;
+    transition: background 0.3s;
+  }
+  .admin-menu a:hover {background: rgba(255,255,255,0.3);}
+  .container {max-width: 1200px; margin: 20px auto; padding: 0 10px;}
+  h2 {color: #18b2a9; text-align: center; margin-bottom: 15px;}
+  .search-box {display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;}
+  .search-box input {
+    width: 100%; max-width: 300px; padding: 10px; border-radius: 6px;
+    border: 1px solid #ccc; font-size: 14px;
+  }
+  .result-count {font-size: 14px; color: #333; margin-left: 10px;}
+  table {
+    width: 100%; border-collapse: collapse; background: #fff;
+    border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  th, td {
+    padding: 12px; text-align: left; border-bottom: 1px solid #eee;
+    font-size: 14px; vertical-align: middle;
+  }
+  th {background: #18b2a9; color: #fff;}
+  tr:last-child td {border-bottom: none;}
+  .highlight {background: rgba(24,178,169,0.2); animation: blink 0.8s;}
+  @keyframes blink {
+    0% {background: rgba(24,178,169,0.4);}
+    100% {background: transparent;}
+  }
+  .avatar {
+    width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
+  }
+  .eye-btn {
+    background: none; border: none; cursor: pointer; color: #18b2a9; font-size: 16px;
+  }
+  .status-section {
+    margin-bottom: 20px; padding: 15px; background: #fff;
+    border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  .status-section h3 {
+    color: #18b2a9; margin-bottom: 10px;
+  }
+  .settings-section {
+    float: left; width: 20%; padding: 15px; background: #fff;
+    border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  .theme-toggle {
+    position: fixed; top: 10px; right: 10px;
+  }
+  body.dark {
+    background-color: #121212;
+    color: #ffffff;
+  }
+
+  body.dark header {
+    background-color: #1f1f1f;
+  }
+
+  body.dark .admin-menu a {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+  }
+
+  body.dark .admin-menu a:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+  }
+
+  body.dark .status-section,
+  body.dark .messages-section,
+  body.dark .activity-logs,
+  body.dark .announcements-section,
+  body.dark .analysis-section,
+  body.dark .notifications-section,
+  body.dark .roles-section,
+  body.dark .help-section {
+    background-color: #1f1f1f;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  }
+
+  body.dark button {
+    background-color: #333333;
+    color: #ffffff;
+  }
+
+  body.dark input,
+  body.dark textarea {
+    background-color: #333333;
+    color: #ffffff;
+    border: 1px solid #444444;
+  }
+
+  .messages-section {
+    margin-top: 20px;
+    padding: 15px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+  .messages-section h3 {
+    color: #18b2a9;
+    margin-bottom: 10px;
+  }
+  .messages-section ul {
+    list-style: none;
+    padding: 0;
+  }
+  .messages-section li {
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+  }
+  .messages-section li:last-child {
+    border-bottom: none;
+  }
+  .messages-section button {
+    background: #18b2a9;
+    color: #fff;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .messages-section button:hover {
+    background: #138f7e;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Admin Panel</div>
+  <div class="admin-menu">
+    <a href="admin-messages.html">Xabarlar</a>
+    <a href="#">Sozlamalar</a>
+    <a href="#">Xizmatlarni boshqarish</a>
+    <a href="#" onclick="logout()">Chiqish</a>
+  </div>
+</header>
+
+<div class="container">
+  <h2>Foydalanuvchilar Ro'yxati</h2>
+
+  <div class="status-section">
+    <h3>Statistika</h3>
+    <p>Ro'yxatdan o'tgan foydalanuvchilar soni: <span id="userCount">0</span></p>
+  </div>
+
+  <div class="status-section" style="margin-bottom: 20px; padding: 15px; background: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+    <h3 style="color: #18b2a9;">Statistika</h3>
+    <canvas id="statusChart" width="400" height="400"></canvas>
+  </div>
+
+  <div class="analysis-section" style="margin-bottom: 20px; padding: 15px; background: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+    <h3 style="color: #18b2a9;">Foydalanuvchilar tahlili</h3>
+    <canvas id="analysisChart" width="400" height="400"></canvas>
+  </div>
+
+  <div class="settings-section">
+    <h3>Sozlamalar</h3>
+    <button onclick="blockPage()" style="margin-bottom: 10px;">Sahifani bloklash</button>
+    <button onclick="redirectTo404()">404 sahifaga yo'naltirish</button>
+  </div>
+
+  <div class="theme-toggle" style="display: flex; align-items: center; gap: 10px;">
+    <label style="color: #fff; font-size: 14px; cursor: pointer;">
+      <input type="checkbox" id="themeSwitcher" onchange="toggleTheme()" style="margin-right: 5px;"> Kun/Tun rejimi
+    </label>
+  </div>
+
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Ism, login yoki telefon bo‘yicha qidirish">
+    <span class="result-count" id="resultCount"></span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Profil</th>
+        <th>Ism Familiya</th>
+        <th>Email</th>
+        <th>Login</th>
+        <th>Parol</th>
+        <th>Telefon</th>
+        <th>Sana</th>
+        <th>Amallar</th>
+      </tr>
+    </thead>
+    <tbody id="userList"></tbody>
+  </table>
+
+  <div class="messages-section">
+    <h3>Xabarlar</h3>
+    <input id="senderInput" type="text" placeholder="Yuboruvchi" style="width: 100%; margin-bottom: 10px; padding: 10px; border: 1px solid #ccc; border-radius: 6px;">
+    <textarea id="messageInput" placeholder="Xabar matni" style="width: 100%; margin-bottom: 10px; padding: 10px; border: 1px solid #ccc; border-radius: 6px;"></textarea>
+    <button onclick="addMessage()" style="margin-bottom: 10px;">Xabar qo‘shish</button>
+    <ul id="messagesList"></ul>
+  </div>
+
+  <div class="activity-logs" style="margin-bottom: 20px; padding: 15px; background: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+    <h3 style="color: #18b2a9;">Faoliyat loglari</h3>
+    <ul id="activityLogs" style="list-style: none; padding: 0;">
+      <!-- Loglar dinamik ravishda qo'shiladi -->
+    </ul>
+  </div>
+
+  <div class="announcements-section" style="margin-bottom: 20px; padding: 15px; background: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+    <h3 style="color: #18b2a9;">E'lonlar</h3>
+    <textarea id="announcementInput" placeholder="E'lon matnini kiriting" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ccc; margin-bottom: 10px;"></textarea>
+    <button onclick="addAnnouncement()" style="background: #18b2a9; color: #fff; padding: 10px 15px; border: none; border-radius: 6px; cursor: pointer;">E'lon qo'shish</button>
+    <ul id="announcementsList" style="list-style: none; padding: 0; margin-top: 10px;">
+      <!-- E'lonlar ro'yxati dinamik ravishda qo'shiladi -->
+    </ul>
+  </div>
+
+  <div class="notifications-section" style="margin-bottom: 20px; padding: 15px; background: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+    <h3 style="color: #18b2a9;">Bildirishnomalar</h3>
+    <ul id="notificationsList" style="list-style: none; padding: 0;">
+      <!-- Bildirishnomalar dinamik ravishda qo'shiladi -->
+    </ul>
+  </div>
+
+  <div class="roles-section" style="margin-bottom: 20px; padding: 15px; background: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+    <h3 style="color: #18b2a9;">Rol va huquqlar boshqaruvi</h3>
+    <ul id="rolesList" style="list-style: none; padding: 0;">
+      <!-- Rollar dinamik ravishda qo'shiladi -->
+    </ul>
+  </div>
+
+  <div class="help-section" style="margin-bottom: 20px; padding: 15px; background: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+    <h3 style="color: #18b2a9;">Yordam</h3>
+    <p>Admin sahifasidan foydalanish bo'yicha qo'llanma va tezkor yordam.</p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const loggedIn = localStorage.getItem('loggedIn');
+  if (loggedIn !== 'admin') {
+    window.location.href = 'login.html';
+  }
+
+  const userListEl = document.getElementById('userList');
+  const searchInput = document.getElementById('searchInput');
+  const resultCount = document.getElementById('resultCount');
+
+  let users = JSON.parse(localStorage.getItem('users') || '[]');
+
+  const defaultAvatar = 'computer-icons-google-play-android-google-contacts-png-favpng-Qy1DEszbKSxHVfUjqUVa9rhBv.jpg'; // siz yuborgan rasm
+
+  function renderUsers(filter = '') {
+    userListEl.innerHTML = '';
+    let filteredUsers = users.filter(user => {
+      return (
+        user.fullname.toLowerCase().includes(filter) ||
+        user.username.toLowerCase().includes(filter) ||
+        (user.phone && user.phone.includes(filter))
+      );
+    });
+
+    if (filteredUsers.length === 0) {
+      userListEl.innerHTML = `<tr><td colspan="9" style="text-align:center;">Natija topilmadi</td></tr>`;
+      resultCount.textContent = '';
+      return;
+    }
+
+    resultCount.textContent = `${filteredUsers.length} topildi`;
+
+    filteredUsers.forEach((user, index) => {
+      const tr = document.createElement('tr');
+      const userAvatar = user.avatar ? user.avatar : defaultAvatar;
+
+      tr.innerHTML = `
+        <td>${index + 1}</td>
+        <td><img src="${userAvatar}" class="avatar"></td>
+        <td>${user.fullname}</td>
+        <td>${user.email}</td>
+        <td>${user.username}</td>
+        <td>
+          <span id="pass-${index}">********</span>
+          <button class="eye-btn" onclick="togglePassword(${index}, '${user.password}')">👁️</button>
+        </td>
+        <td>${user.phone || '-'}</td>
+        <td>${user.date}</td>
+        <td><button onclick="deleteUser(${index})">O'chirish</button></td>
+      `;
+      userListEl.appendChild(tr);
+    });
+  }
+
+  function togglePassword(index, realPassword) {
+    const passEl = document.getElementById(`pass-${index}`);
+    if (passEl.textContent === '********') {
+      passEl.textContent = realPassword;
+    } else {
+      passEl.textContent = '********';
+    }
+  }
+
+  searchInput.addEventListener('input', () => {
+    let filterValue = searchInput.value.toLowerCase();
+    renderUsers(filterValue);
+  });
+
+  function logout() {
+    localStorage.removeItem('loggedIn');
+    window.location.href = 'login.html';
+  }
+
+  // Foydalanuvchilar sonini yangilash
+  document.getElementById('userCount').textContent = users.length;
+
+  // Sahifani bloklash funksiyasi
+  function blockPage() {
+    alert('Sahifa bloklandi!');
+    document.body.innerHTML = '<h1 style="text-align: center; color: red;">Sahifa bloklangan</h1>';
+  }
+
+  // 404 sahifaga yo'naltirish funksiyasi
+  function redirectTo404() {
+    window.location.href = '404.html';
+  }
+
+  // Kun/Tun rejimini almashtirish funksiyasi
+  function toggleTheme() {
+    document.body.classList.toggle('dark');
+    const isDarkMode = document.body.classList.contains('dark');
+    themeSwitcher.textContent = isDarkMode ? 'Tun rejimi' : 'Kun rejimi';
+    themeSwitcher.style.background = isDarkMode ? '#333' : '#18b2a9';
+  }
+
+  const themeSwitcher = document.getElementById('themeSwitcher');
+
+  themeSwitcher.addEventListener('click', () => {
+    document.body.classList.toggle('dark');
+    const isDarkMode = document.body.classList.contains('dark');
+    themeSwitcher.textContent = isDarkMode ? 'Tun rejimi' : 'Kun rejimi';
+    themeSwitcher.style.background = isDarkMode ? '#333' : '#18b2a9';
+  });
+
+  // Foydalanuvchini o'chirish funksiyasi
+  function deleteUser(index) {
+    if (confirm('Ushbu foydalanuvchini o‘chirishni xohlaysizmi?')) {
+      users.splice(index, 1);
+      localStorage.setItem('users', JSON.stringify(users));
+      renderUsers();
+    }
+  }
+
+  // Foydalanuvchilar statistikasi uchun ma'lumotlar
+  const data = {
+    labels: ['Aktiv foydalanuvchilar', 'Bloklangan foydalanuvchilar', 'Yangi foydalanuvchilar'],
+    datasets: [{
+      data: [users.filter(user => user.status === 'active').length, users.filter(user => user.status === 'blocked').length, users.filter(user => user.status === 'new').length],
+      backgroundColor: ['#18b2a9', '#f4a4a4', '#f4d35e'],
+    }]
+  };
+
+  // Chart yaratish
+  const ctx = document.getElementById('statusChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'pie',
+    data: data,
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          position: 'top',
+        },
+      }
+    }
+  });
+
+  renderUsers();
+
+  // Xabarlar bo'limi uchun ma'lumotlar
+  const messages = JSON.parse(localStorage.getItem('messages') || '[]');
+  const messagesList = document.getElementById('messagesList');
+
+  function renderMessages() {
+    messagesList.innerHTML = '';
+    messages.forEach((message, index) => {
+      const li = document.createElement('li');
+      li.textContent = `${message.sender}: ${message.text}`;
+      const deleteBtn = document.createElement('button');
+      deleteBtn.textContent = 'O‘chirish';
+      deleteBtn.onclick = () => deleteMessage(index);
+      li.appendChild(deleteBtn);
+      messagesList.appendChild(li);
+    });
+  }
+
+  function addMessage() {
+    const senderInput = document.getElementById('senderInput');
+    const messageInput = document.getElementById('messageInput');
+    const sender = senderInput.value.trim();
+    const text = messageInput.value.trim();
+    if (sender && text) {
+      messages.push({ sender, text });
+      localStorage.setItem('messages', JSON.stringify(messages));
+      renderMessages();
+      senderInput.value = '';
+      messageInput.value = '';
+    }
+  }
+
+  function deleteMessage(index) {
+    messages.splice(index, 1);
+    localStorage.setItem('messages', JSON.stringify(messages));
+    renderMessages();
+  }
+
+  document.addEventListener('DOMContentLoaded', renderMessages);
+
+  // Faoliyat loglari uchun ma'lumotlar
+  const logs = JSON.parse(localStorage.getItem('logs') || '[]');
+  const activityLogs = document.getElementById('activityLogs');
+
+  function renderLogs() {
+    activityLogs.innerHTML = '';
+    logs.forEach((log, index) => {
+      const li = document.createElement('li');
+      li.textContent = `${log.time}: ${log.action}`;
+      activityLogs.appendChild(li);
+    });
+  }
+
+  renderLogs();
+
+  // E'lonlar bo'limi uchun funksiyalar
+  const announcements = JSON.parse(localStorage.getItem('announcements') || '[]');
+  const announcementsList = document.getElementById('announcementsList');
+
+  function addAnnouncement() {
+    const announcementInput = document.getElementById('announcementInput');
+    const text = announcementInput.value;
+    if (text.trim()) {
+      announcements.push({ text });
+      localStorage.setItem('announcements', JSON.stringify(announcements));
+      renderAnnouncements();
+      announcementInput.value = '';
+    }
+  }
+
+  function renderAnnouncements() {
+    announcementsList.innerHTML = '';
+    announcements.forEach((announcement, index) => {
+      const li = document.createElement('li');
+      li.textContent = announcement.text;
+      announcementsList.appendChild(li);
+    });
+  }
+
+  renderAnnouncements();
+
+  // Foydalanuvchilar tahlili uchun ma'lumotlar
+  const analysisData = {
+    labels: ['Aktiv foydalanuvchilar', 'Bloklangan foydalanuvchilar', 'Yangi foydalanuvchilar'],
+    datasets: [{
+      data: [users.filter(user => user.status === 'active').length, users.filter(user => user.status === 'blocked').length, users.filter(user => user.status === 'new').length],
+      backgroundColor: ['#18b2a9', '#f4a4a4', '#f4d35e'],
+    }]
+  };
+
+  const analysisCtx = document.getElementById('analysisChart').getContext('2d');
+  new Chart(analysisCtx, {
+    type: 'bar',
+    data: analysisData,
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          position: 'top',
+        },
+      }
+    }
+  });
+
+  // Bildirishnomalar uchun ma'lumotlar
+  const notifications = JSON.parse(localStorage.getItem('notifications') || '[]');
+  const notificationsList = document.getElementById('notificationsList');
+
+  function renderNotifications() {
+    notificationsList.innerHTML = '';
+    notifications.forEach((notification, index) => {
+      const li = document.createElement('li');
+      li.textContent = notification.text;
+      notificationsList.appendChild(li);
+    });
+  }
+
+  renderNotifications();
+
+  // Rollar boshqaruvi uchun ma'lumotlar
+  const roles = JSON.parse(localStorage.getItem('roles') || '[]');
+  const rolesList = document.getElementById('rolesList');
+
+  function renderRoles() {
+    rolesList.innerHTML = '';
+    roles.forEach((role, index) => {
+      const li = document.createElement('li');
+      li.textContent = `${role.name}: ${role.permissions.join(', ')}`;
+      rolesList.appendChild(li);
+    });
+  }
+
+  renderRoles();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web sayt</title>
+  <link rel="stylesheet" href="styles.css">
+ <meta name="google-site-verification" content="1cCv4GfwNiGZxnMiXAdySNkc5D-0lo2A2TcGUYriSXM"/>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <style>
+    /* Theme variables */
+    :root{
+      --bg: #121212;
+      --card: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      --muted: #cfeeee;
+      --text: #e6f7f7;
+      --accent: #33e0d7;
+      --accent-2: #18b2a9;
+      --header-grad: linear-gradient(90deg, rgba(20,20,20,0.9), rgba(40,40,40,0.9));
+      --glass: rgba(255,255,255,0.02);
+      --shadow: rgba(0,0,0,0.6);
+    }
+
+    /* Light theme */
+    body.light {
+      --bg: #f6fbfb;
+      --card: linear-gradient(180deg, rgba(0,0,0,0.02), rgba(0,0,0,0.01));
+      --muted: #345;
+      --text: #16323a;
+      --accent: #0aa89a;
+      --accent-2: #06766a;
+      --header-grad: linear-gradient(90deg, rgba(255,255,255,0.95), rgba(245,245,245,0.95));
+      --glass: rgba(0,0,0,0.04);
+      --shadow: rgba(0,0,0,0.08);
+    }
+
+    /* Dark theme */
+    body:not(.light) {
+      --bg: #121212;
+      --card: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      --muted: #cfeeee;
+      --text: #e6f7f7;
+      --accent: #33e0d7;
+      --accent-2: #18b2a9;
+      --header-grad: linear-gradient(90deg, rgba(20,20,20,0.9), rgba(40,40,40,0.9));
+      --glass: rgba(255,255,255,0.02);
+      --shadow: rgba(0,0,0,0.6);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      font-family: sans-serif;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height: 1.5;
+    }
+
+    header {
+      width: 100%;
+      background: var(--header-grad);
+      box-shadow: 0 6px 20px var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      backdrop-filter: blur(6px);
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 40px;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      font-size: 22px;
+      color: var(--accent);
+      text-shadow: 0 0 12px rgba(64,224,208,0.12);
+      letter-spacing: 0.5px;
+    }
+
+    ul {
+      list-style: none;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+    }
+
+    ul li a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 16px;
+      transition: 0.25s ease;
+      font-size: 15px;
+    }
+
+    ul li a:hover {
+      background-color: rgba(0,0,0,0.06);
+      color: var(--text);
+    }
+
+    .btn {
+      padding: 9px 22px;
+      border-radius: 26px;
+      border: none;
+      background: linear-gradient(90deg,var(--accent),var(--accent-2));
+      color: #031010;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 700;
+      transition: transform .15s ease, box-shadow .15s ease;
+      box-shadow: 0 6px 18px rgba(24,178,169,0.12);
+    }
+
+    .btn.ghost {
+      background: transparent;
+      border: 1px solid rgba(0,0,0,0.06);
+      color: var(--muted);
+    }
+
+    .btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(24,178,169,0.12); }
+
+    main {
+      padding: 40px 20px;
+    }
+
+    /* HERO / WELCOME */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      padding: 60px 30px;
+      background: linear-gradient(180deg, rgba(14,14,14,0.7), rgba(30,30,30,0.6));
+      box-shadow: 0 10px 30px var(--shadow);
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 30px;
+      align-items: center;
+      margin-bottom: 36px;
+    }
+
+    body.light .hero {
+      background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(245,245,245,0.85));
+      color: var(--text);
+    }
+
+    .hero .welcome {
+      max-width: 800px;
+    }
+
+    .welcome h2 {
+      font-size: 34px;
+      color: var(--accent);
+      margin-bottom: 12px;
+      letter-spacing: 0.4px;
+      animation: slideIn 1s ease both;
+    }
+
+    .welcome p {
+      color: var(--muted);
+      margin-bottom: 20px;
+      font-size: 17px;
+      opacity: 0.95;
+      animation: fadeIn 1.2s ease both;
+    }
+
+    .hero .cta {
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .hero-anim {
+      width:100%;
+      height:220px;
+      border-radius:10px;
+      background:
+        radial-gradient(ellipse at 10% 10%, rgba(100,255,230,0.06), transparent 10%),
+        radial-gradient(ellipse at 80% 80%, rgba(30,200,180,0.06), transparent 10%),
+        linear-gradient(120deg, rgba(64,224,208,0.06), rgba(24,178,169,0.02));
+      position: relative;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.02);
+    }
+
+    /* simple floating dots animation */
+    .dot {
+      position:absolute;
+      width:18px;height:18px;border-radius:50%;
+      background:linear-gradient(180deg,var(--accent),var(--accent-2));
+      opacity:0.12;
+      animation: float 6s ease-in-out infinite;
+    }
+    .dot.d1 { left:10%; top:20%; animation-delay: 0s; transform:scale(1.2); }
+    .dot.d2 { left:80%; top:10%; animation-delay: 1s; transform:scale(.9); }
+    .dot.d3 { left:50%; top:80%; animation-delay: 2.2s; transform:scale(1.5); }
+    .dot.d4 { left:20%; top:60%; animation-delay: 3.1s; transform:scale(.8); }
+
+    @keyframes float {
+      0% { transform: translateY(0) scale(var(--s,1)); opacity:0.12; }
+      50% { transform: translateY(-18px) scale(calc(var(--s,1)*1.05)); opacity:0.18; }
+      100% { transform: translateY(0) scale(var(--s,1)); opacity:0.12; }
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(-18px); opacity:0; }
+      to { transform: translateX(0); opacity:1; }
+    }
+    @keyframes fadeIn {
+      from { opacity:0; }
+      to { opacity:1; }
+    }
+
+    /* SERVICES GRID */
+    .services {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 36px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 8px 20px var(--shadow);
+      min-height: 170px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+
+    body.light .card {
+      background: #fff !important;
+      color: #222 !important;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+    body.light .card h3,
+    body.light .card p,
+    body.light .card label,
+    body.light .card .btn,
+    body.light .card .upload-preview,
+    body.light .card .preview-stol,
+    body.light .card .file-note {
+      color: #222 !important;
+    }
+    body.light .card .btn {
+      background: linear-gradient(90deg,#e6f7f7,#cfeeee);
+      color: #222 !important;
+    }
+    body.light .card .btn.ghost {
+      background: transparent;
+      border: 1px solid #eee;
+      color: #222 !important;
+    }
+    body.light .upload-preview,
+    body.light .preview-stol {
+      background: #f6fbfb;
+      border-color: #ddd;
+      color: #222 !important;
+    }
+
+    .card h3 { color: var(--accent); margin-bottom:8px; font-size:18px; }
+    .card p { color: var(--muted); opacity:0.95; margin-bottom:14px; font-size:14px; }
+    .card .card-actions { display:flex; gap:8px; flex-wrap:wrap; }
+
+    .upload-preview {
+      width:110px;height:140px;border-radius:6px;background:#222;border:1px dashed rgba(255,255,255,0.04);
+      display:flex;align-items:center;justify-content:center;color:#9fdede;font-size:13px;
+      overflow:hidden;
+    }
+    .upload-preview img { width:100%; height:100%; object-fit:cover; display:block; }
+
+    /* Fayl yuklash va preview blok */
+    .upload-area {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .file-upload {
+      display: inline-block;
+      position: relative;
+      cursor: pointer;
+    }
+    .file-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #031010;
+      border-radius: 18px;
+      padding: 8px 18px;
+      font-weight: 700;
+      font-size: 15px;
+      box-shadow: 0 4px 16px rgba(51,224,215,0.12);
+      transition: background 0.2s, transform 0.2s;
+      border: none;
+    }
+    .file-btn:hover {
+      background: linear-gradient(90deg, #18b2a9, #33e0d7);
+      transform: translateY(-2px) scale(1.04);
+    }
+    .preview-stol {
+      width: 120px;
+      height: 160px;
+      border-radius: 8px;
+      background: #222;
+      border: 2px dashed var(--accent-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(24,178,169,0.08);
+    }
+    .preview-stol img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+      box-shadow: 0 2px 12px rgba(24,178,169,0.12);
+      animation: fadeIn 0.8s;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* FORM STYLES */
+    form.app-form { display:flex; flex-direction:column; gap:10px; }
+    label { font-size:13px; color:var(--muted); }
+    input[type="text"], input[type="email"], textarea, select {
+      padding:10px 12px;border-radius:8px;border:1px solid rgba(0,0,0,0.06);
+      background: var(--glass); color: var(--text); font-size:14px;
+    }
+    input[type="file"] { color: var(--muted); }
+    textarea { min-height:100px; resize:vertical; }
+
+    /* FOOTER */
+    footer {
+      margin-top:30px;
+      background-color: transparent;
+      color: var(--muted);
+      text-align: center;
+      padding: 20px 12px;
+      position: relative;
+      width: 100%;
+      opacity:0.9;
+    }
+
+    /* From Uiverse.io by RiccardoRapelli — dark/light pretty switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 60px;
+      height: 34px;
+    }
+
+    .switch #input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #2196f3;
+      transition: 0.4s;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .sun-moon {
+      position: absolute;
+      height: 26px;
+      width: 26px;
+      left: 4px;
+      bottom: 4px;
+      background-color: yellow;
+      transition: 0.4s;
+    }
+
+    #input:checked + .slider { background-color: black; }
+    #input:focus + .slider { box-shadow: 0 0 1px #2196f3; }
+
+    #input:checked + .slider .sun-moon {
+      transform: translateX(26px);
+      background-color: white;
+      animation: rotate-center 0.6s ease-in-out both;
+    }
+
+    .moon-dot { opacity: 0; transition: 0.4s; fill: gray; }
+    #input:checked + .slider .sun-moon .moon-dot { opacity: 1; }
+
+    .slider.round { border-radius: 34px; }
+    .slider.round .sun-moon { border-radius: 50%; }
+
+    /* cloud / star positions + animations (kept small) */
+    .cloud-light, .cloud-dark { position: absolute; animation-name: cloud-move; animation-duration: 6s; animation-iteration-count: infinite; }
+    .cloud-light { fill:#eee } .cloud-dark { fill:#ccc; animation-delay:1s }
+    @keyframes cloud-move { 0%{transform:translateX(0)}40%{transform:translateX(4px)}80%{transform:translateX(-4px)}100%{transform:translateX(0)} }
+
+    /* bigger, longer, more visible stars */
+    .stars { transform: translateY(-48px); opacity: 0; transition: 0.45s cubic-bezier(.2,.9,.2,1); }
+    .star {
+      fill: white;
+      position: absolute;
+      transition: 0.45s;
+      transform-origin: center;
+      animation-name: star-twinkle;
+      animation-duration: 3.6s; /* longer cycle */
+      animation-iteration-count: infinite;
+    }
+    #input:checked + .slider .stars { transform: translateY(0); opacity: 1; }
+    @keyframes star-twinkle {
+      0%   { transform: translateY(0) scale(1);   opacity: 0.6; }
+      25%  { transform: translateY(-6px) scale(1.25); opacity: 1; }
+      50%  { transform: translateY(-14px) scale(1.6);  opacity: 0.95; }
+      75%  { transform: translateY(-6px) scale(1.3);  opacity: 1; }
+      100% { transform: translateY(0) scale(1);   opacity: 0.6; }
+    }
+
+    /* increased individual star sizes & offsets */
+    #star-1 { width: 34px; top: 0px; left: 2px; animation-delay: 0.2s; }
+    #star-2 { width: 22px; top: 16px; left: 3px; animation-delay: 0.6s; }
+    #star-3 { width: 28px; top: 20px; left: 10px; animation-delay: 1.0s; }
+    #star-4 { width: 40px; top: -2px; left: 18px; animation-delay: 1.4s; }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; padding: 36px 18px; }
+      .services { grid-template-columns: repeat(2,1fr); }
+    }
+    @media (max-width: 600px) {
+      nav { padding: 14px 18px; }
+      .services { grid-template-columns: 1fr; gap:12px; }
+      ul { order: 3; width: 100%; justify-content: center; }
+      h1 { order: 1; }
+      .btn { order:4; margin-top:8px; }
+      .hero { padding: 24px 14px; }
+      .hero-anim { height:160px; }
+    }
+
+    /* theme toggle small button */
+    #theme-toggle {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.06);
+      background: transparent;
+      color: var(--muted);
+      font-weight:700;
+      cursor: pointer;
+    }
+
+    /* Loader: From Uiverse.io by AbanoubMagdy1 — improved - larger, slower, visible */
+    .loader {
+      --dim: 6rem; /* kattaroq */
+      width: var(--dim);
+      height: var(--dim);
+      position: relative;
+      display: inline-block;
+      transform-origin: center center;
+      animation: spin988 6s linear infinite; /* 6s — uzin aylanish */
+      z-index: 3;
+    }
+
+    .loader .circle {
+      --color: #33e0d7;
+      --dim: 1.6rem;
+      width: var(--dim);
+      height: var(--dim);
+      background-color: var(--color);
+      border-radius: 50%;
+      position: absolute;
+      box-shadow: 0 8px 28px rgba(24,178,169,0.16);
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .loader .circle:nth-child(1) { top: 0; left: 50%; transform: translateX(-50%); }
+    .loader .circle:nth-child(2) { top: 50%; right: 0; transform: translateY(-50%); }
+    .loader .circle:nth-child(3) { bottom: 0; left: 50%; transform: translateX(-50%); }
+    .loader .circle:nth-child(4) { top: 50%; left: 0; transform: translateY(-50%); }
+
+    .loader .circle { animation: circle-pulse 6s ease-in-out infinite; } /* sozlangan pulsatsiya */
+
+    @keyframes circle-pulse {
+      0% { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+      25% { transform: translate(-50%,-50%) scale(1.25); opacity: 0.9; }
+      50% { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+      75% { transform: translate(-50%,-50%) scale(0.85); opacity: 0.8; }
+      100% { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+    }
+
+    @keyframes spin988 {
+      0% { transform: rotate(0deg); }
+      25% { transform: rotate(90deg); }
+      50% { transform: rotate(180deg); }
+      75% { transform: rotate(270deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Loader dots container — show on page load as full-screen overlay */
+    .dots-container {
+      position: fixed;
+      inset: 0;
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.45);
+      z-index: 9999;
+      transition: opacity 300ms ease, visibility 300ms ease;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .dots-container.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Loader dots (From Uiverse.io by adamgiebl) */
+    .dots-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      width: 100%;
+    }
+
+    .dot {
+      height: 20px;
+      width: 20px;
+      margin-right: 10px;
+      border-radius: 10px;
+      background-color: #b3d4fc;
+      animation: pulse 1.5s infinite ease-in-out;
+    }
+
+    .dot:last-child {
+      margin-right: 0;
+    }
+
+    .dot:nth-child(1) {
+      animation-delay: -0.3s;
+    }
+    .dot:nth-child(2) {
+      animation-delay: -0.1s;
+    }
+    .dot:nth-child(3) {
+      animation-delay: 0.1s;
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(0.8);
+        background-color: #b3d4fc;
+        box-shadow: 0 0 0 0 rgba(178, 212, 252, 0.7);
+      }
+      50% {
+        transform: scale(1.2);
+        background-color: #6793fb;
+        box-shadow: 0 0 0 10px rgba(178, 212, 252, 0);
+      }
+      100% {
+        transform: scale(0.8);
+        background-color: #b3d4fc;
+        box-shadow: 0 0 0 0 rgba(178, 212, 252, 0.7);
+      }
+    }
+
+    /* Feedback section styles */
+    #feedback {
+      background: linear-gradient(180deg, rgba(20,20,20,0.9), rgba(40,40,40,0.9));
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      margin-top: 40px;
+    }
+
+    #feedback h3 {
+      font-size: 20px;
+      color: #e6f7f7;
+      margin-bottom: 20px;
+    }
+
+    #feedback-form input,
+    #feedback-form textarea,
+    #feedback-form .file-upload {
+      background: #333;
+      color: #e6f7f7;
+      border: 1px solid #444;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 14px;
+      width: 100%;
+    }
+
+    #feedback-list li {
+      display: flex;
+      gap: 10px;
+      background: #1f1f1f;
+      border: 1px solid #444;
+      color: #e6f7f7;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    #feedback-list li img {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    #feedback-list li .feedback-content {
+      flex: 1;
+    }
+
+    #feedback-list li .feedback-header strong {
+      color: #33e0d7;
+      font-size: 14px;
+    }
+
+    #feedback-list li .feedback-header span {
+      color: #888;
+      font-size: 12px;
+    }
+
+    #feedback-list li .feedback-message {
+      color: #ccc;
+      font-size: 14px;
+      margin-top: 5px;
+    }
+
+    .telegram-link a {
+      color: #33e0d7;
+    }
+  </style>
+</head>
+<body>
+  
+  <header>
+    <nav>
+      <h1>Abdulrasulov Dostonbek</h1>
+      <ul>
+        <li><a href="#">Asosiy</a></li>
+        <li><a href="#services">Xizmatlarim</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#contact">Bog'lanish</a></li>
+      </ul>
+
+      <!-- PRETTY THEME SWITCH (replace previous theme button) -->
+      <div style="display:flex;gap:10px;align-items:center;">
+        <label class="switch" title="Yorug' / Qorong'i">
+          <input id="input" type="checkbox" />
+          <div class="slider round">
+            <div class="sun-moon">
+              <svg id="moon-dot-1" class="moon-dot" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
+              <svg id="moon-dot-2" class="moon-dot" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
+              <svg id="moon-dot-3" class="moon-dot" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
+              <svg id="light-ray-1" class="light-ray" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"></circle></svg>
+            </div>
+            <div class="stars">
+              <svg id="star-1" class="star" viewBox="0 0 20 20"><path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path></svg>
+              <svg id="star-2" class="star" viewBox="0 0 20 20"><path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path></svg>
+            </div>
+          </div>
+        </label>
+
+        <a href="login/login.html" class="btn">Kirish</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" aria-label="Welcome">
+      <div class="welcome">
+        <h2>Web saytga xush kelibsiz!</h2>
+        <p>Salom! Men sizga 3x4 fotosurat, eski rasmlarni tiklash va arizalar bilan yordam bera olaman. Quyidagi xizmatlardan birini tanlang yoki bevosita ariza yuboring.</p>
+        <div class="cta">
+          <a href="#services" class="btn">Xizmatlarni ko'rish</a>
+          <a href="#contact" class="btn ghost">Ariza yuborish</a>
+        </div>
+      </div>
+
+      <div class="hero-anim" aria-hidden="true">
+        <div class="dot d1" style="--s:1.2"></div>
+        <div class="dot d2" style="--s:0.9"></div>
+        <div class="dot d3" style="--s:1.5"></div>
+        <div class="dot d4" style="--s:0.85"></div>
+        <!-- center text -->
+        <div style="position:relative;z-index:2;text-align:center;color:#d8fff8;">
+          <strong style="font-size:20px;display:block;margin-bottom:6px;">Tez va sifatli</strong>
+          <span style="font-size:13px;opacity:0.9;">3x4 surat, restavratsiya va ariza xizmatlari</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="services" aria-label="Services">
+      <div class="services">
+        <!-- 3x4 PHOTO -->
+        <div class="card">
+          <div>
+            <h3><a href="3x4 tayyolash.html">3x4 Fotosurat</a></h3>
+            <p>Passport yoki hujjat uchun professional 3x4 rasm tayyorlash va chop etishga mos fayl.</p>
+            <div style="display:flex;gap:12px;align-items:center;margin-top:6px;">
+              <div class="upload-preview" id="preview-3x4">Preview</div>
+              <div style="flex:1">
+                <input type="file" id="file-3x4" accept="image/*">
+                <div style="font-size:12px;color:#aee8e1;margin-top:6px;">Rasmni yuklang — biz uni 3x4 formatiga moslaymiz.</div>
+              </div>
+            </div>
+          </div>
+          <div class="card-actions">
+            <button class="btn" onclick="prepare3x4()">3x4 tayyorlash</button>
+            <a class="btn ghost" href="#contact">Ariza yuborish</a>
+          </div>
+        </div>
+
+        <!-- OLD PHOTO RESTORE -->
+        <div class="card">
+          <div>
+            <h3>Eski rasm tiklash</h3>
+            <p>Chiziqlar, dog'lar yoki ranglar buzilgan rasmlarni tiklash (qo'lda yoki avtomatik yordam).</p>
+            <div style="display:flex;gap:12px;align-items:center;margin-top:6px;">
+              <div class="upload-preview" id="preview-restore">Preview</div>
+              <div style="flex:1">
+                <input type="file" id="file-restore" accept="image/*">
+                <div style="font-size:12px;color:#aee8e1;margin-top:6px;">Eski rasmni yuklang, natijani ko'rish uchun ariza qoldiring.</div>
+              </div>
+            </div>
+          </div>
+          <div class="card-actions">
+            <button class="btn" onclick="prepareRestore()">Rasmni yuborish</button>
+            <a class="btn ghost" href="#contact">Batafsil</a>
+          </div>
+        </div>
+
+        <!-- APPLICATION -->
+        <div class="card">
+          <div>
+            <h3>Ariza topshirish</h3>
+            <p>Yangi buyurtma yoki tiklash uchun ariza yuboring. Biz tez orada bog'lanamiz.</p>
+            <form id="quick-form" class="app-form" onsubmit="event.preventDefault(); submitQuickForm();">
+              <label for="name">Ism</label>
+              <input id="name" type="text" placeholder="Ismingiz" required>
+              <label for="phone">Telefon yoki email</label>
+              <input id="phone" type="text" placeholder="+998..." required>
+              <label for="service">Xizmat turi</label>
+              <select id="service">
+                <option value="3x4">3x4 Fotosurat</option>
+                <option value="restore">Eski rasm tiklash</option>
+                <option value="other">Boshqa</option>
+              </select>
+              <button class="btn" type="submit">Ariza yuborish</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT / DETAILED FORM -->
+    <section id="contact" style="margin-top:28px;">
+      <div style="display:grid;grid-template-columns: 320px 1fr;gap:18px;">
+        <!-- CONTACT CARD (call / whatsapp / vcard / copy) -->
+        <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px;align-items:center;">
+          <h3 style="margin:0;color:var(--accent);">Bog'lanish</h3>
+          <div style="font-size:14px;color:var(--muted);text-align:center;">Telefon, WhatsApp yoki vCard orqali bog'laning</div>
+          <div style="display:flex;flex-direction:column;gap:8px;width:100%;margin-top:6px;">
+            <!-- replace number below with your real number -->
+            <a class="btn" href="tel:+998901234567" style="text-align:center;">📞 +998 91 213 14 82</a>
+            <a class="btn" href="https://wa.me/998901234567" target="_blank" rel="noopener" style="background:linear-gradient(90deg,#25D366,#128C7E);color:#031010;text-align:center;">💬 WhatsApp</a>
+            <button class="btn ghost" onclick="copyPhone('+998912131482')">📋 Telefonni nusxalash</button>
+            <button class="btn ghost" onclick="downloadVCard()">💾 vCard (.vcf) yuklab olish</button>
+          </div>
+          <small style="color:var(--muted);opacity:0.9;font-size:12px;text-align:center;margin-top:6px;">Ish vaqti: Dushanba — Shanba, 09:00 — 18:00</small>
+        </div>
+
+        <!-- FORM: detailed request -->
+        <div class="card" style="padding:20px;">
+          <h3 style="margin-bottom:10px;">Batafsil ariza</h3>
+          <form id="full-form" class="app-form" onsubmit="event.preventDefault(); submitFullForm();">
+            <label for="fname">To'liq ism</label>
+            <input id="fname" type="text" placeholder="To'liq ismingiz" required>
+            <label for="femail">Email</label>
+            <input id="femail" type="email" placeholder="email@example.com" required>
+            <label for="fphone">Telefon</label>
+            <input id="fphone" type="text" placeholder="+998.." required>
+            <label for="service-detail">Xizmat</label>
+            <select id="service-detail">
+              <option value="3x4">3x4 Fotosurat</option>
+              <option value="restore">Eski rasm tiklash</option>
+              <option value="print">Chop etish</option>
+              <option value="other">Boshqa</option>
+            </select>
+            <label for="attach">Rasm biriktirish (ixtiyoriy)</label>
+            <input id="attach" type="file" accept="image/*">
+            <label for="message">Qo'shimcha ma'lumot</label>
+            <textarea id="message" placeholder="Talab yoki izoh..."></textarea>
+            <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
+              <button class="btn" type="submit">Yuborish</button>
+              <button type="button" class="btn ghost" onclick="resetFullForm()">Tozalash</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Demo fayl yuklash, preview, o‘chirish, fayl nomi, kattalashtirish, progress -->
+    <div class="card">
+      <h3>Demo: Fayl yuklash va ko‘rish</h3>
+      <div class="upload-area">
+        <label class="file-upload">
+          <input type="file" id="file-upload-demo" accept="image/*,.pdf,.doc,.docx" style="display:none;">
+          <span class="file-btn" onclick="document.getElementById('file-upload-demo').click()">
+            <svg width="22" height="22" fill="none" viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 20h16" stroke="#18b2a9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Fayl tanlang
+          </span>
+        </label>
+        <div class="preview-stol" id="preview-stol" onclick="openModal()">
+          <span style="color:#aee8e1;font-size:13px;">Fayl hali tanlanmadi</span>
+        </div>
+        <div id="file-info" style="font-size:13px;color:#aee8e1;margin-top:6px;"></div>
+        <button class="btn ghost" id="remove-btn" style="display:none;margin-top:8px;" onclick="removePreview()">O‘chirish</button>
+        <button class="btn" id="upload-btn" style="display:none;margin-top:8px;" onclick="fakeUpload()">Yuborish</button>
+        <div id="progress-bar" style="width:100%;height:6px;background:#222;border-radius:4px;overflow:hidden;display:none;margin-top:8px;">
+          <div id="progress-inner" style="height:100%;width:0;background:linear-gradient(90deg,#33e0d7,#18b2a9);transition:width 0.3s;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal for image enlarge -->
+    <div id="modal" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;">
+      <span style="position:absolute;top:24px;right:36px;font-size:32px;color:#fff;cursor:pointer;" onclick="closeModal()">&times;</span>
+      <img id="modal-img" src="" style="max-width:90vw;max-height:90vh;border-radius:12px;box-shadow:0 8px 32px #000;">
+    </div>
+
+    <!-- Loader dots section (joylashuvi: kerakli joyga qo'yishingiz mumkin) -->
+    <section class="dots-container" id="loader-dots" aria-hidden="true">
+      <div style="text-align:center;">
+        <div class="loader" aria-hidden="true" role="status" aria-label="Yuklanmoqda">
+          <div class="circle"></div>
+          <div class="circle"></div>
+          <div class="circle"></div>
+          <div class="circle"></div>
+        </div>
+        <div style="color:var(--muted);font-size:13px;margin-top:8px;">Yuklanmoqda — iltimos kuting...</div>
+      </div>
+    </section>
+
+    <!-- Fikrlar bo'limi -->
+    <section id="feedback" style="margin-top: 40px;">
+      <div class="card" style="padding: 20px;">
+        <h3>Fikrlar bo'limi</h3>
+        <form id="feedback-form" class="app-form" onsubmit="event.preventDefault(); submitFeedback();">
+          <label for="feedback-name">Ism</label>
+          <input id="feedback-name" type="text" placeholder="Ismingiz" required>
+          <label for="feedback-message">Fikr</label>
+          <textarea id="feedback-message" placeholder="Fikringizni yozing" required></textarea>
+          <label class="file-upload">
+            Profil rasmini yuklang:
+            <input id="feedback-image" type="file" accept="image/*">
+          </label>
+          <button class="btn" type="submit">Yuborish</button>
+        </form>
+        <ul id="feedback-list" style="list-style: none; padding: 0; margin-top: 20px;"></ul>
+        <div class="telegram-link">
+          <a href="https://t.me/ksero5555" target="_blank">Telegram kanalimizga qo'shiling</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bizning ijtimoiy tarmoqlardagi havolalarimiz va manzilimiz -->
+    <section id="social-links" style="margin-top: 20px; text-align: center;">
+      <h3 style="color: var(--accent);">Bizni ijtimoiy tarmoqlarda kuzatib boring</h3>
+      <div style="display: flex; justify-content: center; gap: 15px; margin-top: 10px;">
+        <a href="https://t.me/ksero5555" target="_blank" class="btn">Telegram</a>
+        <a href="https://www.youtube.com/yourchannel" target="_blank" class="btn">YouTube</a>
+        <a href="#" target="_blank" class="btn">Instagram</a>
+        <a href="#" target="_blank" class="btn">Facebook</a>
+      </div>
+      <div style="margin-top: 20px;">
+        <h4 style="color: var(--accent);">Bizning manzil:</h4>
+        <p style="color: var(--muted);">Mo`ljal Qamashi davlat xizmatlari zaks yonida joylashgan kompyuter xizmatlarida</p>
+        <iframe 
+          src="https://www.google.com/maps/place/Kompyuter+xizmatlari/@38.8211809,66.4603655,311m/data=!3m1!1e3!4m6!3m5!1s0x3f4b87001d33d27d:0xb85480befe5dab8c!8m2!3d38.8212056!4d66.4613916!16s%2Fg%2F11w9h52ywj?entry=ttu&g_ep=EgoyMDI1MDkxNS4wIKXMDSoASAFQAw%3D%3D" 
+          width="600" 
+          height="450" 
+          style="border:0;" 
+          allowfullscreen="" 
+          loading="lazy">
+        </iframe>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Abdulrasulov Dostonbek — barcha huquqlar himoyalangan</p>
+  </footer>
+
+  <script>
+    // Preview helpers
+    function previewFile(inputEl, previewElId) {
+      const file = inputEl.files && inputEl.files[0];
+      const preview = document.getElementById(previewElId);
+      if (!file) { if(preview) { preview.innerHTML = 'Preview'; preview.style.backgroundImage = ''; } return; }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        if (!preview) return;
+        preview.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = e.target.result;
+        preview.appendChild(img);
+      }
+      reader.readAsDataURL(file);
+    }
+
+    // safe listeners (check elements exist)
+    const file3x4 = document.getElementById('file-3x4');
+    if (file3x4) file3x4.addEventListener('change', function(){ previewFile(this, 'preview-3x4'); });
+    const filerestore = document.getElementById('file-restore');
+    if (filerestore) filerestore.addEventListener('change', function(){ previewFile(this, 'preview-restore'); });
+    const attach = document.getElementById('attach');
+    if (attach) attach.addEventListener('change', function(){ /* optional preview for full form */ });
+
+    // add safe global for current file
+    let currentFile = null;
+
+    // Simulate actions (replace with backend calls)
+    function prepare3x4() {
+      const input = document.getElementById('file-3x4');
+      if (!input || !input.files.length) { alert('Iltimos, rasmni yuklang.'); return; }
+      alert('3x4 fotosurat tayyorlash uchun rasm qabul qilindi. Ariza yuboring yoki bog\'lanish uchun telefon qoldiring.');
+    }
+
+    function prepareRestore() {
+      const input = document.getElementById('file-restore');
+      if (!input || !input.files.length) { alert('Iltimos, tiklanadigan rasmni yuklang.'); return; }
+      alert('Rasm qabul qilindi. Biz uni tekshirib, tiklash bo\'yicha taklif yuboramiz.');
+    }
+
+    function submitQuickForm() {
+      const nameEl = document.getElementById('name');
+      const phoneEl = document.getElementById('phone');
+      const serviceEl = document.getElementById('service');
+      const name = nameEl ? nameEl.value.trim() : '';
+      const phone = phoneEl ? phoneEl.value.trim() : '';
+      const service = serviceEl ? serviceEl.value : '';
+      if (!name || !phone) { alert('Ism va telefonni kiriting.'); return; }
+      alert('Ariza qabul qilindi. Tez orada bog\'lanamiz. (' + service + ')');
+      const qf = document.getElementById('quick-form'); if (qf) qf.reset();
+    }
+
+    function submitFullForm() {
+      const fname = document.getElementById('fname') ? document.getElementById('fname').value.trim() : '';
+      const email = document.getElementById('femail') ? document.getElementById('femail').value.trim() : '';
+      const phone = document.getElementById('fphone') ? document.getElementById('fphone').value.trim() : '';
+      if (!fname || !email || !phone) { alert('Ism, email va telefonni to\'ldiring.'); return; }
+      alert('Batafsil ariza qabul qilindi. Rahmat!');
+      const ff = document.getElementById('full-form'); if (ff) ff.reset();
+    }
+
+    function resetFullForm() { const ff = document.getElementById('full-form'); if (ff) ff.reset(); }
+
+    // Optional: smooth scroll for internal links
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click', function(e){
+        const id = this.getAttribute('href');
+        if (id.length>1 && document.querySelector(id)) {
+          e.preventDefault();
+          document.querySelector(id).scrollIntoView({behavior:'smooth', block:'start'});
+        }
+      });
+    });
+
+    // theme switch wiring using the pretty control
+    (function(){
+      const checkbox = document.getElementById('input');
+      const STORAGE_KEY = 'site-theme'; // 'light' or 'dark'
+      function applyTheme(theme) {
+        if (theme === 'light') {
+          document.body.classList.add('light');
+        } else {
+          document.body.classList.remove('light');
+        }
+      }
+      // init from storage (default dark)
+      const saved = localStorage.getItem(STORAGE_KEY);
+      applyTheme(saved === 'light' ? 'light' : 'dark');
+      // set checkbox state to match theme (checked = dark)
+      if (checkbox) {
+        checkbox.checked = !(saved === 'light');
+        checkbox.addEventListener('change', function(){
+          const theme = this.checked ? 'dark' : 'light';
+          localStorage.setItem(STORAGE_KEY, theme);
+          applyTheme(theme);
+        });
+      }
+    })();
+
+    // Mobile-friendly touch hint (small)
+    if (/Mobi|Android/i.test(navigator.userAgent)) {
+      console.log('Mobile client detected — responsive layout active');
+    }
+
+    // Preview for file upload demo
+    const demoInput = document.getElementById('file-upload-demo');
+    if (demoInput) {
+      demoInput.addEventListener('change', function(){
+        const file = this.files && this.files[0];
+        currentFile = file;
+        const preview = document.getElementById('preview-stol');
+        const info = document.getElementById('file-info');
+        const removeBtn = document.getElementById('remove-btn');
+        const uploadBtn = document.getElementById('upload-btn');
+        if (!file) {
+          preview.innerHTML = '<span style="color:#aee8e1;font-size:13px;">Fayl hali tanlanmadi</span>';
+          info.textContent = '';
+          removeBtn.style.display = 'none';
+          uploadBtn.style.display = 'none';
+          return;
+        }
+        info.textContent = 'Fayl: ' + file.name;
+        removeBtn.style.display = 'inline-block';
+        uploadBtn.style.display = 'inline-block';
+        if (file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            preview.innerHTML = '';
+            const img = document.createElement('img');
+            img.src = e.target.result;
+            img.style.cursor = 'zoom-in';
+            preview.appendChild(img);
+          };
+          reader.readAsDataURL(file);
+        } else if (file.type === 'application/pdf') {
+          preview.innerHTML = '<span style="color:#e6f7f7;">PDF fayl tanlandi</span>';
+        } else if (file.name.endsWith('.doc') || file.name.endsWith('.docx')) {
+          preview.innerHTML = '<span style="color:#e6f7f7;">Word fayl tanlandi</span>';
+        } else {
+          preview.innerHTML = '<span style="color:#e6f7f7;">Fayl tanlandi</span>';
+        }
+      });
+    }
+
+    // O‘chirish tugmasi
+    function removePreview() {
+      document.getElementById('file-upload-demo').value = '';
+      document.getElementById('preview-stol').innerHTML = '<span style="color:#aee8e1;font-size:13px;">Fayl hali tanlanmadi</span>';
+      document.getElementById('file-info').textContent = '';
+      document.getElementById('remove-btn').style.display = 'none';
+      document.getElementById('upload-btn').style.display = 'none';
+      currentFile = null;
+    }
+
+    // Modal ochish (kattalashtirish)
+    function openModal() {
+      if (!currentFile || !currentFile.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('modal-img').src = e.target.result;
+        document.getElementById('modal').style.display = 'flex';
+      };
+      reader.readAsDataURL(currentFile);
+    }
+    function closeModal() {
+      document.getElementById('modal').style.display = 'none';
+    }
+
+    // Fake upload (progress demo)
+    function fakeUpload() {
+      const bar = document.getElementById('progress-bar');
+      const inner = document.getElementById('progress-inner');
+      bar.style.display = 'block';
+      inner.style.width = '0';
+      showLoaderDots(true); // loader dotsni ko'rsatish
+      let percent = 0;
+      const interval = setInterval(()=>{
+        percent += 10;
+        inner.style.width = percent + '%';
+        if (percent >= 100) {
+          clearInterval(interval);
+          setTimeout(()=>{
+            bar.style.display = 'none';
+            inner.style.width = '0';
+            showLoaderDots(false); // loader dotsni yashirish
+            alert('Fayl serverga yuborildi (demo)');
+          }, 500);
+        }
+      }, 120);
+    }
+
+    // Loader dotsni ko'rsatish/yashirish uchun JS misoli (safe)
+    function showLoaderDots(show = true) {
+      const el = document.getElementById('loader-dots');
+      if (!el) return;
+      el.style.display = show ? 'flex' : 'none';
+      el.setAttribute('aria-hidden', show ? 'false' : 'true');
+    }
+
+    // Auto-hide loader on window.load (fallback timeout included)
+    (function(){
+      const ld = document.getElementById('loader-dots');
+      if (!ld) return;
+      // ensure visible immediately
+      ld.classList.remove('hidden');
+      ld.style.display = 'flex';
+      function hideLoaderImmediate() {
+        ld.classList.add('hidden');
+        // remove after transition
+        setTimeout(()=> { try { ld.style.display = 'none'; } catch(e){} }, 360);
+      }
+      // hide when all resources loaded
+      window.addEventListener('load', ()=> { setTimeout(hideLoaderImmediate, 300); });
+      // fallback: force-hide after 6s in case load event doesn't fire
+      setTimeout(()=> { if (!ld.classList.contains('hidden')) hideLoaderImmediate(); }, 6000);
+    })();
+
+    // Feedback section script
+    const feedbacks = JSON.parse(localStorage.getItem('feedbacks') || '[]');
+
+    function renderFeedbacks() {
+      const feedbackList = document.getElementById('feedback-list');
+      feedbackList.innerHTML = '';
+      feedbacks.forEach(feedback => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <img src="${feedback.image || 'default-avatar.png'}" alt="Profil rasmi">
+          <div class="feedback-content">
+            <div class="feedback-header">
+              <strong>${feedback.name}</strong>
+              <span>${feedback.date}</span>
+            </div>
+            <div class="feedback-message">${feedback.message}</div>
+          </div>
+        `;
+        feedbackList.appendChild(li);
+      });
+    }
+
+    function submitFeedback() {
+      const nameInput = document.getElementById('feedback-name');
+      const messageInput = document.getElementById('feedback-message');
+      const imageInput = document.getElementById('feedback-image');
+      const name = nameInput.value.trim();
+      const message = messageInput.value.trim();
+      const date = new Date().toLocaleString();
+
+      let image = null;
+      if (imageInput.files && imageInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          image = e.target.result;
+          saveFeedback(name, message, date, image);
+        };
+        reader.readAsDataURL(imageInput.files[0]);
+      } else {
+        saveFeedback(name, message, date, image);
+      }
+    }
+
+    function saveFeedback(name, message, date, image) {
+      const newFeedback = {
+        id: Date.now(),
+        name,
+        message,
+        date,
+        image,
+        likes: 0
+      };
+      feedbacks.push(newFeedback);
+      localStorage.setItem('feedbacks', JSON.stringify(feedbacks));
+      document.getElementById('feedback-name').value = '';
+      document.getElementById('feedback-message').value = '';
+      document.getElementById('feedback-image').value = '';
+      renderFeedbacks();
+    }
+
+    document.addEventListener('DOMContentLoaded', renderFeedbacks);
+  </script>
+  <meta name="google-site-verification" content="1cCv4GfwNiGZxnMiXAdySNkc5D-0lo2A2TcGUYriSXM" />
+</body>
+</html>

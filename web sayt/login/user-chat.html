@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat - Admin bilan</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    * {margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif;}
+    body {background:#f4f4f4;}
+
+    header {
+        background:#128C7E; color:#fff; display:flex;
+        justify-content:space-between; align-items:center;
+        padding:12px 20px; font-weight:600; font-size:16px;
+        position:relative;
+    }
+    .typing-indicator {
+        position:absolute; bottom:-18px; left:20px;
+        font-size:12px; color:#fff; opacity:0.9;
+        font-style:italic;
+    }
+    .container {
+        max-width:700px; margin:20px auto; background:#fff;
+        border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.1);
+        display:flex; flex-direction:column; height:80vh; overflow:hidden;
+    }
+    .messages {
+        flex:1; padding:15px; overflow-y:auto; background:#e5ddd5;
+    }
+    .msg {
+        max-width:75%; padding:10px 14px; margin-bottom:14px;
+        border-radius:12px; font-size:14px; position:relative;
+        word-wrap:break-word; line-height:1.4;
+    }
+    .msg.user {
+        background:#DCF8C6; margin-left:auto; border-bottom-right-radius:0;
+    }
+    .msg.admin {
+        background:#fff; margin-right:auto; border-bottom-left-radius:0;
+    }
+    .msg img {
+        max-width:100%; border-radius:8px; margin-top:6px;
+    }
+    .msg video {
+        max-width:100%; border-radius:8px; margin-top:6px;
+    }
+    .msg a.file-link {
+        display:inline-block; margin-top:6px; color:#128C7E;
+        text-decoration:none; font-weight:600;
+    }
+    .msg-time {
+        display:flex; justify-content:flex-end; align-items:center;
+        font-size:11px; color:#666; margin-top:4px; gap:4px;
+    }
+    .status.pending::after {content:'⏳'; color:#999;}
+    .status.sent::after {content:'✔'; color:#555;}
+    .status.read::after {content:'✔✔'; color:#34B7F1;}
+    .status.error {color:red; font-weight:600;}
+    .chat-input-area {
+        display:flex; padding:10px; border-top:1px solid #eee; background:#fff; align-items:center; gap:8px;
+    }
+    .chat-input {
+        flex:1; padding:10px; border:1px solid #ccc; border-radius:8px; font-size:14px;
+    }
+    .send-btn {
+        background:#128C7E; color:#fff; border:none;
+        padding:10px 16px; border-radius:8px; cursor:pointer; font-weight:bold;
+    }
+    .file-label {
+        font-size:20px; cursor:pointer; color:#128C7E;
+    }
+    .file-input {display:none;}
+</style>
+</head>
+<body>
+
+<header>
+    <a href="dashboard.html" style="color:#fff;text-decoration:none;">← Orqaga</a>
+    <span>Admin bilan chat</span>
+    <div class="typing-indicator" id="typingIndicator"></div>
+</header>
+
+<div class="container">
+    <div class="messages" id="messages"></div>
+    <div class="chat-input-area">
+        <label for="fileInput" class="file-label">📎</label>
+        <input type="file" id="fileInput" class="file-input" multiple>
+        <input type="text" id="chatInput" class="chat-input" placeholder="Xabar yozing...">
+        <button class="send-btn" onclick="sendMessage()">Yuborish</button>
+    </div>
+</div>
+
+<script>
+const loggedInUser = localStorage.getItem('loggedIn');
+if (!loggedInUser || loggedInUser === 'admin') {
+    window.location.href = 'login.html';
+}
+
+const messagesEl = document.getElementById('messages');
+const chatInput = document.getElementById('chatInput');
+const fileInput = document.getElementById('fileInput');
+const typingIndicator = document.getElementById('typingIndicator');
+
+let chats = JSON.parse(localStorage.getItem('chats') || '{}');
+if (!chats[loggedInUser]) chats[loggedInUser] = [];
+
+function renderMessages() {
+    messagesEl.innerHTML = '';
+    chats[loggedInUser].forEach(msg => {
+        const div = document.createElement('div');
+        div.className = `msg ${msg.sender}`;
+
+        let content = '';
+        if (msg.text) content += `<div>${msg.text}</div>`;
+        if (msg.file) {
+            if (msg.fileType.startsWith('image')) {
+                content += `<img src="${msg.file}" alt="Rasm">`;
+            } else if (msg.fileType.startsWith('video')) {
+                content += `<video src="${msg.file}" controls></video>`;
+            } else {
+                content += `<a class="file-link" href="${msg.file}" download>${msg.fileName}</a>`;
+            }
+        }
+
+        let statusHtml = '';
+        if (msg.status === 'pending') statusHtml = `<span class="status pending"></span>`;
+        else if (msg.status === 'sent') statusHtml = `<span class="status sent"></span>`;
+        else if (msg.status === 'read') statusHtml = `<span class="status read"></span>`;
+        else if (msg.status === 'error') statusHtml = `<span class="status error">Xatolik!</span>`;
+
+        div.innerHTML = `
+            ${content}
+            <div class="msg-time">${msg.time} ${statusHtml}</div>
+        `;
+        messagesEl.appendChild(div);
+    });
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function sendMessage() {
+    const text = chatInput.value.trim();
+    if (!text && fileInput.files.length === 0) return;
+
+    const now = new Date();
+    const time = now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) + ' ' + now.toLocaleDateString();
+
+    if (fileInput.files.length > 0) {
+        Array.from(fileInput.files).forEach(file => {
+            const reader = new FileReader();
+            reader.onload = () => {
+                const msg = {
+                    text: text || '',
+                    sender: 'user',
+                    time,
+                    status: 'pending',
+                    file: reader.result,
+                    fileType: file.type,
+                    fileName: file.name
+                };
+                chats[loggedInUser].push(msg);
+                localStorage.setItem('chats', JSON.stringify(chats));
+                renderMessages();
+
+                setTimeout(() => {
+                    msg.status = 'sent';
+                    localStorage.setItem('chats', JSON.stringify(chats));
+                    renderMessages();
+                }, 1000);
+            };
+            reader.readAsDataURL(file);
+        });
+    } else {
+        const msg = {text, sender:'user', time, status:'pending'};
+        chats[loggedInUser].push(msg);
+        localStorage.setItem('chats', JSON.stringify(chats));
+        renderMessages();
+
+        setTimeout(() => {
+            msg.status = 'sent';
+            localStorage.setItem('chats', JSON.stringify(chats));
+            renderMessages();
+        }, 1000);
+    }
+
+    chatInput.value = '';
+    fileInput.value = '';
+}
+
+chatInput.addEventListener('input', () => {
+    let typing = JSON.parse(localStorage.getItem('typing') || '{}');
+    if (!typing[loggedInUser]) typing[loggedInUser] = {user:false, admin:false};
+    typing[loggedInUser].user = true;
+    localStorage.setItem('typing', JSON.stringify(typing));
+    setTimeout(() => {
+        typing[loggedInUser].user = false;
+        localStorage.setItem('typing', JSON.stringify(typing));
+    }, 2000);
+});
+
+function checkTyping() {
+    let typing = JSON.parse(localStorage.getItem('typing') || '{}');
+    if (typing[loggedInUser] && typing[loggedInUser].admin) {
+        typingIndicator.textContent = 'Admin yozmoqda...';
+    } else {
+        typingIndicator.textContent = '';
+    }
+}
+
+setInterval(() => {
+    chats = JSON.parse(localStorage.getItem('chats') || '{}');
+    if (!chats[loggedInUser]) chats[loggedInUser] = [];
+    renderMessages();
+    checkTyping();
+}, 1000);
+
+renderMessages();
+</script>
+
+</body>
+</html>
